@@ -1,0 +1,8 @@
+../Drivers/USER/Cloud_Console/clpl_calculate_servo.c:9:6:Calculate_Distances	1
+../Drivers/USER/Cloud_Console/clpl_calculate_servo.c:16:10:Calculate_XAngle	12
+../Drivers/USER/Cloud_Console/clpl_calculate_servo.c:46:10:Calculate_YAngle	5
+../Drivers/USER/Cloud_Console/clpl_calculate_servo.c:84:6:Calculate_Angle_Init	1
+../Drivers/USER/Cloud_Console/clpl_calculate_servo.c:104:6:Cloud_Console_Set_Angle	1
+../Drivers/USER/Cloud_Console/clpl_calculate_servo.c:126:6:Cloud_Console_Update_Angle	23
+../Drivers/USER/Cloud_Console/clpl_calculate_servo.c:190:6:Cloud_Console_Init	1
+../Drivers/USER/Cloud_Console/clpl_calculate_servo.c:206:6:Cloud_Console_homing	2

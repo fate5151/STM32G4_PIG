@@ -1,0 +1,2 @@
+../Drivers/USER/PUMP/clpl_pump.c:3:6:Pump_Control_Open	1
+../Drivers/USER/PUMP/clpl_pump.c:9:6:Pump_Control_Close	1

@@ -1,0 +1,4 @@
+../Drivers/USER/USART/clpl_usart.c:27:9:Pretreat_Target	16	static
+../Drivers/USER/USART/clpl_usart.c:81:6:HAL_UARTEx_RxEventCallback	24	static
+../Drivers/USER/USART/clpl_usart.c:119:6:HAL_UART_ErrorCallback	16	static
+../Drivers/USER/USART/clpl_usart.c:137:6:DTU_Send	16	static

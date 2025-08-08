@@ -1,0 +1,11 @@
+../Core/Src/mq135.c:14:6:MQ135_Init	1
+../Core/Src/mq135.c:30:10:MQ135_ReadADC	4
+../Core/Src/mq135.c:76:7:MQ135_CalculateResistance	4
+../Core/Src/mq135.c:115:7:MQ135_CalculateCO2	4
+../Core/Src/mq135.c:156:7:MQ135_CalculateNH3	4
+../Core/Src/mq135.c:175:7:MQ135_CalculateAlcohol	4
+../Core/Src/mq135.c:194:9:MQ135_GetAirQuality	8
+../Core/Src/mq135.c:221:9:MQ135_IsWarmedUp	1
+../Core/Src/mq135.c:234:13:MQ135_GetQualityString	7
+../Core/Src/mq135.c:253:9:MQ135_ReadData	3
+../Core/Src/mq135.c:309:10:MQ135_TestADC	6

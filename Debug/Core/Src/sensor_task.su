@@ -1,0 +1,9 @@
+../Core/Src/sensor_task.c:22:6:Sensor_Task_Init	8	static
+../Core/Src/sensor_task.c:36:6:Sensor_Task_Start	8	static
+../Core/Src/sensor_task.c:46:6:Sensor_Task_Stop	8	static
+../Core/Src/sensor_task.c:56:15:Sensor_Task_GetData	4	static
+../Core/Src/sensor_task.c:64:9:Sensor_Task_IsDataReady	4	static
+../Core/Src/sensor_task.c:72:6:Sensor_Task_ClearDataReady	4	static
+../Core/Src/sensor_task.c:80:13:Display_Sensor_Data_Internal	152	static
+../Core/Src/sensor_task.c:130:16:Send_Comprehensive_Data	384	static
+../Core/Src/sensor_task.c:154:6:Sensor_Task_Handler	128	static

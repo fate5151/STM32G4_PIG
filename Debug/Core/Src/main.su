@@ -1,0 +1,7 @@
+../Core/Src/main.c:119:6:Process_DTU_Data	16	static
+../Core/Src/main.c:132:6:Setup_Sensor_Timer_System	8	static
+../Core/Src/main.c:149:6:HAL_TIM_PeriodElapsedCallback	16	static
+../Core/Src/main.c:185:6:Display_Sensor_Data	168	static
+../Core/Src/main.c:233:5:main	24	static
+../Core/Src/main.c:399:6:SystemClock_Config	88	static
+../Core/Src/main.c:449:6:Error_Handler	4	static,ignoring_inline_asm
