@@ -115,20 +115,22 @@ uint8_t Pretreat_Target(volatile uint8_t* source, uint16_t length);
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size);
 // 添加错误处理
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart);
+// 添加DTU发送完成回调声明
+void HAL_UART_TxCpltCallback_DTU(UART_HandleTypeDef *huart);
 // 处理 DTU 数据包
 void Process_DTU_Data(uint8_t* data, uint16_t size) {
     // 解析 DTU 数据包，或者透传到主控 / OLED / 串口2
     HAL_UART_Transmit_IT(&huart2, data, size);  // 透传查看
 }
 
-//// DTU发送完成回调
-//void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
-//{
-//    if (huart == &huart3) {
-//        // DTU DMA发送完成处理
-//        // 可以在这里添加发送完成后的处理逻辑
-//    }
-//}
+// DTU发送完成回调
+void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
+{
+    if (huart == &huart3) {
+        // DTU DMA发送完成处理 - 调用DTU模块的回调
+        HAL_UART_TxCpltCallback_DTU(huart);
+    }
+}
 void Setup_Sensor_Timer_System(void)
 {
     // 初始化TIM7
@@ -313,26 +315,27 @@ int main(void)
   OLED_PrintASCIIString(0, 32, "Please Wait", &afont12x6, OLED_COLOR_NORMAL);
   OLED_ShowFrame();
 
-//   检查传感器预热状态
-//  while(MQ135_IsWarmedUp()) {
-//      OLED_NewFrame();
-//      OLED_PrintASCIIString(0, 0, "MQ135 Warming", &afont12x6, OLED_COLOR_NORMAL);
-//      OLED_PrintASCIIString(0, 16, "Please Wait...", &afont12x6, OLED_COLOR_NORMAL);
-//
-//      uint32_t remaining = 30 - (HAL_GetTick() / 1000);
-//      char countdown[32];
-//      sprintf(countdown, "Time: %lus", remaining);
-//      OLED_PrintASCIIString(0, 32, countdown, &afont12x6, OLED_COLOR_NORMAL);
-//
-//      // 进度条显示
-//      uint32_t elapsed = HAL_GetTick() / 1000;
-//      uint8_t progress = (elapsed * 100) / 30;
-//      OLED_DrawRectangle(10, 50, 108, 10, OLED_COLOR_NORMAL);
-//      OLED_DrawFilledRectangle(12, 52, (progress * 104) / 100, 6, OLED_COLOR_NORMAL);
-//
-//      OLED_ShowFrame();
-//      HAL_Delay(1000);
-//  }
+  // 检查传感器预热状态
+  while(!MQ135_IsWarmedUp()) {
+      OLED_NewFrame();
+      OLED_PrintASCIIString(0, 0, "MQ135 Warming", &afont12x6, OLED_COLOR_NORMAL);
+      OLED_PrintASCIIString(0, 16, "Please Wait...", &afont12x6, OLED_COLOR_NORMAL);
+
+      uint32_t elapsed = HAL_GetTick() / 1000;
+      uint32_t remaining = (30 > elapsed) ? (30 - elapsed) : 0;
+      char countdown[32];
+      sprintf(countdown, "Time: %lus", remaining);
+      OLED_PrintASCIIString(0, 32, countdown, &afont12x6, OLED_COLOR_NORMAL);
+
+      // 进度条显示
+      uint8_t progress = (elapsed * 100) / 30;
+      if (progress > 100) progress = 100;
+      OLED_DrawRectangle(10, 50, 108, 10, OLED_COLOR_NORMAL);
+      OLED_DrawFilledRectangle(12, 52, (progress * 104) / 100, 6, OLED_COLOR_NORMAL);
+
+      OLED_ShowFrame();
+      HAL_Delay(1000);
+  }
 
   printf("所有传感器预热完成，开始正常工作\r\n");
 

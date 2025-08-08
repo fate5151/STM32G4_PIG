@@ -9,6 +9,7 @@ static SensorTaskState_t task_state = SENSOR_TASK_IDLE;
 static SensorData_t sensor_data = {0};
 static uint32_t task_start_time = 0;
 static uint32_t send_timeout = 3000; // 3秒发送超时
+static uint32_t global_task_timeout = 15000; // 15秒全局任务超时
 static uint8_t task_enabled = 0;
 
 // 显示相关变量
@@ -157,13 +158,22 @@ void Sensor_Task_Handler(void)
         return;
     }
 
+    // 全局超时检查 - 防止任务卡死
+    if (task_state != SENSOR_TASK_IDLE && 
+        (HAL_GetTick() - task_start_time) > global_task_timeout) {
+        printf("传感器任务全局超时，强制重置到空闲状态\r\n");
+        sensor_data.error_count++;
+        task_state = SENSOR_TASK_IDLE;
+        return;
+    }
+
     switch (task_state) {
         case SENSOR_TASK_IDLE:
             // 开始新的读取周期
             sensor_data.read_count++;
             task_state = SENSOR_TASK_READING_DHT11;
             task_start_time = HAL_GetTick();
-//            printf("\r\n=== 开始传感器读取周期 [%lu] ===\r\n", sensor_data.read_count);
+            printf("\r\n=== 传感器读取周期开始 [%lu] ===\r\n", sensor_data.read_count);
             break;
 
         case SENSOR_TASK_READING_DHT11:
@@ -176,7 +186,7 @@ void Sensor_Task_Handler(void)
                        sensor_data.temperature, sensor_data.humidity);
                 task_state = SENSOR_TASK_READING_MQ135;
             } else {
-//                printf("DHT11读取失败: 状态=%d\r\n", sensor_data.dht11_status);
+                printf("DHT11读取失败: 状态=%d\r\n", sensor_data.dht11_status);
                 sensor_data.error_count++;
                 task_state = SENSOR_TASK_ERROR;
             }
@@ -187,9 +197,9 @@ void Sensor_Task_Handler(void)
             sensor_data.mq135_status = MQ135_ReadData(&sensor_data.gas_data);
 
             if (sensor_data.mq135_status == 0) {
-//                printf("MQ135读取成功: CO2=%.0fppm, NH3=%.1fppm, 质量=%d\r\n",
-//                       sensor_data.gas_data.co2_ppm, sensor_data.gas_data.nh3_ppm,
-//                       sensor_data.gas_data.air_quality);
+                printf("MQ135读取成功: CO2=%.0fppm, NH3=%.1fppm, 质量=%d\r\n",
+                       sensor_data.gas_data.co2_ppm, sensor_data.gas_data.nh3_ppm,
+                       sensor_data.gas_data.air_quality);
                 task_state = SENSOR_TASK_SENDING_DATA;
             } else {
                 printf("MQ135读取失败: 状态=%d\r\n", sensor_data.mq135_status);
@@ -202,20 +212,22 @@ void Sensor_Task_Handler(void)
             // 发送数据到DTU
             if (DTU_Is_Busy()) {
                 // DTU忙碌，等待
+                printf("DTU忙碌中，等待完成...\r\n");
                 if (HAL_GetTick() - task_start_time > send_timeout) {
-                    printf("DTU发送超时\r\n");
+                    printf("DTU发送超时，错误恢复\r\n");
                     task_state = SENSOR_TASK_ERROR;
                 }
                 return; // 继续等待
             }
 
+            printf("开始发送传感器数据到DTU...\r\n");
             uint8_t send_result = Send_Comprehensive_Data();
             if (send_result == 0) {
-                printf("数据发送启动成功\r\n");
+                printf("数据发送启动成功，等待完成\r\n");
                 task_state = SENSOR_TASK_WAITING_SEND_COMPLETE;
                 task_start_time = HAL_GetTick(); // 重置超时计时
             } else {
-                printf("数据发送启动失败\r\n");
+                printf("数据发送启动失败: %d\r\n", send_result);
                 sensor_data.error_count++;
                 task_state = SENSOR_TASK_ERROR;
             }
@@ -225,7 +237,7 @@ void Sensor_Task_Handler(void)
             // 等待DTU发送完成
             if (!DTU_Is_Busy()) {
                 // 发送完成
-                printf("数据发送完成\r\n");
+                printf("数据发送完成，读取周期 [%lu] 结束\r\n", sensor_data.read_count);
                 sensor_data.data_ready = 1; // 标记数据就绪
 
                 // 更新OLED显示
@@ -233,7 +245,7 @@ void Sensor_Task_Handler(void)
 
                 task_state = SENSOR_TASK_IDLE; // 回到空闲状态，等待下次定时器触发
             } else if (HAL_GetTick() - task_start_time > send_timeout) {
-                printf("DTU发送完成等待超时\r\n");
+                printf("DTU发送完成等待超时，任务恢复\r\n");
                 sensor_data.error_count++;
                 task_state = SENSOR_TASK_ERROR;
             }

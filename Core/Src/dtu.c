@@ -122,7 +122,7 @@ void HAL_UART_TxCpltCallback_DTU(UART_HandleTypeDef *huart)
 {
     if (huart == &huart3) {
         dtu_tx_busy = 0;  // 清除忙标志
-        printf("DTU数据发送完成\r\n");
+        printf("DTU数据发送完成，忙标志已清除\r\n");
     }
 }
 
