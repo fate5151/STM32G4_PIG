@@ -31,7 +31,7 @@ void HAL_UARTEx_RxEventCallback_dtu(UART_HandleTypeDef *huart, uint16_t Size);
  * @brief DTU DMA发送完成回调
  * @param huart 串口句柄
  */
-void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart);
+void HAL_UART_TxCpltCallback_DTU(UART_HandleTypeDef *huart);
 
 /**
  * @brief 检查DTU是否正在发送

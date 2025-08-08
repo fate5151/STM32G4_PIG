@@ -76,6 +76,14 @@ void Sensor_Task_ClearDataReady(void)
 }
 
 /**
+ * @brief 获取当前传感器任务状态
+ */
+SensorTaskState_t Sensor_Task_GetState(void)
+{
+    return task_state;
+}
+
+/**
  * @brief 显示传感器数据到OLED
  */
 static void Display_Sensor_Data_Internal(void)

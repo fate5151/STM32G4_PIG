@@ -36,5 +36,6 @@ void Sensor_Task_Handler(void);
 SensorData_t* Sensor_Task_GetData(void);
 uint8_t Sensor_Task_IsDataReady(void);
 void Sensor_Task_ClearDataReady(void);
+SensorTaskState_t Sensor_Task_GetState(void);  // 获取当前任务状态
 
 #endif

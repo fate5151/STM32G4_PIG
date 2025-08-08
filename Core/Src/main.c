@@ -345,8 +345,18 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  uint32_t last_status_print = 0;
   while (1)
   {
+      // 每10秒打印一次系统状态
+      if (HAL_GetTick() - last_status_print > 10000) {
+          SensorTaskState_t current_state = Sensor_Task_GetState();
+          SensorData_t* data = Sensor_Task_GetData();
+          printf("=== 系统状态: 任务状态=%d, 读取次数=%lu, 错误次数=%lu, DTU忙=%d ===\r\n",
+                 current_state, data->read_count, data->error_count, DTU_Is_Busy());
+          last_status_print = HAL_GetTick();
+      }
+
       // 检查是否有新的传感器数据
 	  if (Sensor_Task_IsDataReady()) {
 	      SensorData_t* data = Sensor_Task_GetData();
